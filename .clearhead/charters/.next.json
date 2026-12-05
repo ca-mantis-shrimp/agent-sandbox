@@ -35,6 +35,11 @@
         "at": "2026-12-05T04:41:45Z",
         "by": "agent:claude",
         "text": "Case 2026-12-05 (facilitator): Core run curr4 was refused because later fix commits added regression tests beside the fix and a refactor moved inline tests to tests.rs; the launcher had told the worker to keep tests and fix together. Darrion approved landing past the lock. The lock and that brief rule conflict: a session-based lock should allow additions to locked test files, or the brief should say tests go in Tests: commits."
+      },
+      {
+        "at": "2026-12-05T05:13:03Z",
+        "by": "agent:claude",
+        "text": "Second case the same day: fix session 20261205-044224/3 stopped without changes because the facilitator's note said 'tests first' and the fix run kind says to commit tests with the change. The note was mine; I clarified it. Worker briefs need one stated rule for test commits."
       }
     ]
   }
