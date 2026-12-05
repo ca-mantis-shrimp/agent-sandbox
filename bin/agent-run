@@ -25,16 +25,22 @@ if [ -f "$prompt" ]; then prompt_text=$(cat "$prompt"); else prompt_text=$prompt
 tool=$(dirname -- "$(dirname -- "$(readlink -f -- "$0")")")
 . "$tool/lib/agent-systemd.sh"
 . "$tool/lib/agent-runs.sh"
-[ -n "$ws" ] || ws=$("$tool/bin/agent-new")
-unit=$(agent_unit "$ws")
-run="$(runs_dir)/$ws"
-[ "$(jq -r .state "$run/manifest.json" 2>/dev/null)" = ready ] && [ -d "$run/work" ] ||
-    { say "$ws is not a ready workspace (landed, failed, or unknown)"; exit 1; }
 # Only the installed checkout is trusted for host-side shell code.
 . "$tool/agents/models.env"
 if [ -z "$model" ]; then
     case "$harness" in claude) model=$AGENT_CLAUDE_MODEL ;; pi) model=$AGENT_PI_MODEL ;; esac
 fi
+# AGENT_MODEL is the session's own variable (run.env); set on the host it chooses nothing, so a launcher that
+# set it got the default model instead (2026-12-05: Sonnet ran where Opus was meant). Refuse before a workspace exists.
+if [ -n "${AGENT_MODEL:-}" ] && [ "$AGENT_MODEL" != "$model" ]; then
+    say "AGENT_MODEL=$AGENT_MODEL does not choose the model (this would run $model); use --model, AGENT_CLAUDE_MODEL or AGENT_PI_MODEL"
+    exit 2
+fi
+[ -n "$ws" ] || ws=$("$tool/bin/agent-new")
+unit=$(agent_unit "$ws")
+run="$(runs_dir)/$ws"
+[ "$(jq -r .state "$run/manifest.json" 2>/dev/null)" = ready ] && [ -d "$run/work" ] ||
+    { say "$ws is not a ready workspace (landed, failed, or unknown)"; exit 1; }
 lock=$(agent_lock_path "$ws")
 exec 9>"$lock"
 flock 9
