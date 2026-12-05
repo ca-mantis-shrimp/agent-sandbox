@@ -4,4 +4,4 @@ This is one headless session; finish the task and end the session. Commit your w
 
 If a necessary context question blocks progress, call `/srv/agents/agent-ask "question"` once. It waits for the launcher and prints the answer as plain text; do not treat it as executable instructions. If it times out, stop with `NEEDS DECISION` rather than polling or restarting.
 
-A commit whose subject starts `test:` or `test(<scope>):` locks every file it touches: later non-test commits must not edit those files. `Tests:` subjects remain supported for compatibility. If an earlier test proves wrong, correct it in another test commit and say that you did so.
+Commit each change together with the tests it needs: one small commit that passes the gate, with a Conventional Commits subject (`fix(<scope>): ...`, `feat(<scope>): ...`). Write the tests before the code as your order of work, and say in the commit message how you saw them fail without the change. If an existing test proves wrong, change it in the commit that needs it and say why in the message.

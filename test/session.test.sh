@@ -24,10 +24,9 @@ echo credential-token >"$CREDENTIALS_DIRECTORY/agent.claude_token"
 [ "$(cat "$AGENT_JOB/token-seen")" = credential-token ]
 jq -e '.ok and .closing == "done"' "$AGENT_JOB/sessions/1.json" >/dev/null
 
-# Fixers use conventional test-first subjects and keep Tests: as a legacy form.
-grep -Fq 'Commit tests first, with a subject starting `test:` or `test(<scope>):`;' "$tool/agents/run-kinds/fix.md"
-grep -Fq '`Tests:` is supported for legacy commits.' "$tool/agents/run-kinds/fix.md"
-grep -Fq 'later non-test commits must not touch files an earlier test commit touched.' "$tool/agents/run-kinds/fix.md"
+# Fixers commit tests together with the change (Decision 5, amended 2026-12-05).
+grep -Fq 'Commit each change together with the tests it needs' "$tool/agents/run-kinds/fix.md"
+! grep -Fq 'locks every file' "$tool/agents/run-kinds/fix.md" "$tool/agents/run-kinds/work.md"
 
 # A recognized kind contract comes from the agents snapshot and precedes both
 # the writable project's standing prompt and the caller's prompt.

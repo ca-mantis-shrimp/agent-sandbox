@@ -83,6 +83,14 @@ How, by the facilitator: a project declares its paths; the host reads them from 
 checks each session's commits at landing, because projects such as srr keep tests beside source, so read-only mounts
 cannot express this. Implementation is =session-roles, trialled on one real change first.
 
+Amended by Darrion on 2026-12-05: within one session, tests and code go in the same commit. Each commit is one small
+change with its tests, green at the gate, with a Conventional Commits subject; tests-first is the order of work, and
+the commit message says how the new tests were seen to fail. Why: we rarely run separate test and code sessions, and
+inside one session the commit-level test lock gave no second perspective while contradicting "every commit passes
+the gate" (four stopped or nearly stopped fix sessions on 2026-12-05). The lock between separate sessions, where this
+decision's perspective comes from, stays: =tests-lock-by-session. Darrion: "lets just have tests and code committed
+together but just try to keep the changes small".
+
 ## Decision 6: A continuous improvement role, at two scopes
 
 Decided by Darrion on 2026-10-31. A role asks of CI, tests, tools and source "is there a better way? are things

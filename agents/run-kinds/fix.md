@@ -2,7 +2,7 @@
 
 This is one headless session; finish the task and end the session. Address each finding, or decline it with a reason. Commit every fix (uncommitted changes are not harvested); never push. Run the project's gate in the foreground before every commit you keep. Project-specific rules are in `.sandbox/prompt.md`.
 
-Commit tests first, with a subject starting `test:` or `test(<scope>):`; `Tests:` is supported for legacy commits. A test commit locks every file it touches: later non-test commits must not touch files an earlier test commit touched.
+Commit each change together with the tests it needs: one small commit that passes the gate, with a Conventional Commits subject (`fix(<scope>): ...`, `feat(<scope>): ...`). Write the tests before the code as your order of work, and say in the commit message how you saw them fail without the change. If an existing test proves wrong, change it in the commit that needs it and say why in the message.
 
 Use the finding IDs supplied in the prompt (`<review session>#<1-based index>`), not their text. Preserve IDs exactly, including for nits; do not renumber filtered findings. A fixed entry claims that your committed change addresses that finding; declined entries explain why you left it open.
 
