@@ -125,6 +125,7 @@ Run these from the host, not inside an agent session. The unfiltered `agent-stat
 | discard a workspace with no commits | `agent-retire <workspace>` |
 | read completed-session token usage as JSON | `agent-usage <workspace>[/<n>]` |
 | see workspaces, recent tool calls and questions | `agent-status [<workspace> [n]]` |
+| watch a run live, every session, in a terminal or Rex tab | `agent-follow [--once] <workspace>` |
 | wait until a running session asks a question | `agent-status --wait-question` |
 | answer a session question | `agent-answer <workspace>/<question> <text\|file>` |
 | check whether a repository is held | `agent-status --held <repo-path>` |

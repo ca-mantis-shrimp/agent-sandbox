@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Follow a run's sessions (worker, reviews, fixes) as readable lines: what each says, which tools it calls.
+# Usage: agent-follow [--once] <workspace|->
+# Made to sit in a Rex or terminal tab beside the run; --once prints what exists and exits.
+set -euo pipefail
+tool=$(dirname -- "$(dirname -- "$(readlink -f -- "$0")")")
+. "$tool/lib/agent-runs.sh"
+once=false
+[ "${1:-}" = --once ] && { once=true; shift; }
+id=$(workspace_id_input "${1:?usage: agent-follow [--once] <workspace|->}") || exit 2
+case "$id" in ''|.|..|*[!a-zA-Z0-9_-]*) echo 'agent-follow > invalid workspace' >&2; exit 2 ;; esac
+run=$(runs_dir)/$id
+[ -d "$run" ] || { echo "agent-follow > no run $id" >&2; exit 2; }
+
+# pi writes message_end events, Claude stream-json writes assistant and result events.
+render() {
+    jq --unbuffered -rR 'fromjson? |
+      if .type == "message_end" and .message.role == "assistant" then .message.content[]?
+      elif .type == "assistant" then .message.content[]?
+      elif .type == "result" then {type: "done", text: (.result // "")}
+      elif .type == "agent_end" then {type: "done", text: ""}
+      else empty end |
+      if .type == "text" then "say   " + (.text | gsub("\\s+"; " ") | .[0:400])
+      elif .type == "toolCall" then "run   " + .name + "  " + (.arguments | tostring | .[0:200])
+      elif .type == "tool_use" then "run   " + .name + "  " + (.input | tostring | .[0:200])
+      elif .type == "done" then "done  " + (.text | gsub("\\s+"; " ") | .[0:400])
+      else empty end'
+}
+header() { # <n>
+    jq -r --arg n "$1" '"── session \($n): \(.harness // "?") \(.model // "?")\(if .read_only then " (read-only)" else "" end)"' \
+        "$run/sessions/$1.json" 2>/dev/null || echo "── session $1"
+}
+
+n=1
+while :; do
+    f=$run/transcripts/$n.jsonl
+    if [ ! -e "$f" ]; then
+        $once && exit 0
+        sleep 2; continue
+    fi
+    header "$n"
+    if $once; then
+        render <"$f"
+    else
+        tail -n +1 -F "$f" 2>/dev/null > >(render) &
+        tailer=$!
+        until [ -e "$run/transcripts/$((n + 1)).jsonl" ]; do sleep 2; done
+        sleep 1; kill "$tailer" 2>/dev/null || true; wait "$tailer" 2>/dev/null || true
+    fi
+    n=$((n + 1))
+done
