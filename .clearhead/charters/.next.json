@@ -29,6 +29,13 @@
         "at": "2026-10-25T18:17:00Z",
         "text": "2026-10-25 bug origins (read-only run 20261025-181414, gpt-6-luna; facilitator spot-checked 4): of 49 defect fixes and pins in history, 11 shell-shaped (exit status lost in pipelines, set -e aborting advisories, jq arguments over the 128 KiB limit), 28 logic or design, 9 host or environment, 1 unclear. The spot check found the shell count generous (a stdout/stderr fix and a PATH fix are not shell-specific), so about 8-11 of 49. A language switch would not remove most defects; the shell-specific cost that remains is the 16 no-op '! cmd' assertions (=negated-asserts)."
       }
+    ],
+    "01a12815-909a-77e2-a705-379ec564d66c": [
+      {
+        "at": "2026-12-05T04:41:45Z",
+        "by": "agent:claude",
+        "text": "Case 2026-12-05 (facilitator): Core run curr4 was refused because later fix commits added regression tests beside the fix and a refactor moved inline tests to tests.rs; the launcher had told the worker to keep tests and fix together. Darrion approved landing past the lock. The lock and that brief rule conflict: a session-based lock should allow additions to locked test files, or the brief should say tests go in Tests: commits."
+      }
     ]
   }
 }
