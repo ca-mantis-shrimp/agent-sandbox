@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.8.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.15.0/charter_metadata.schema.json",
   "charter": {
     "id": "01a0dab2-c8dc-7eb1-bdf0-36d42e27a5f6"
   },
@@ -40,6 +40,13 @@
         "at": "2026-12-05T05:13:03Z",
         "by": "agent:claude",
         "text": "Second case the same day: fix session 20261205-044224/3 stopped without changes because the facilitator's note said 'tests first' and the fix run kind says to commit tests with the change. The note was mine; I clarified it. Worker briefs need one stated rule for test commits."
+      }
+    ],
+    "01a1b536-a7bc-75a1-8111-257aa57e773f": [
+      {
+        "at": "2026-12-21T05:50:28Z",
+        "by": "facilitator",
+        "text": "2026-12-21: Darrion re-raised this via the SRR facilitator after reviewing 7 SRR landings ('too much for too little value'). The 2026-11-08 plan stands; step 1 (srr =guard-reads-approvals) moved to the facilitator. Step 3 retires --pending, which also clears the 42 old entries (none SRR) without backfill, as Darrion said on 2026-11-08. Page: ~/Products/assistant/discussions/review-queue.md."
       }
     ]
   }
