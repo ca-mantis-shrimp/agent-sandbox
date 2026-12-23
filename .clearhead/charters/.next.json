@@ -30,6 +30,62 @@
         "text": "2026-10-25 bug origins (read-only run 20261025-181414, gpt-6-luna; facilitator spot-checked 4): of 49 defect fixes and pins in history, 11 shell-shaped (exit status lost in pipelines, set -e aborting advisories, jq arguments over the 128 KiB limit), 28 logic or design, 9 host or environment, 1 unclear. The spot check found the shell count generous (a stdout/stderr fix and a PATH fix are not shell-specific), so about 8-11 of 49. A language switch would not remove most defects; the shell-specific cost that remains is the 16 no-op '! cmd' assertions (=negated-asserts)."
       }
     ],
+    "01a0dab3-2dd5-7753-9f1d-25c1a3aea18a": [
+      {
+        "at": "2026-12-23T23:09:26Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Sessions export OTLP to the NUC collector, which writes agent-logs, agent-metrics and agent-traces jsonl under ~/.local/state/otelcol. From a container, the collector answers on the tailscale address, not host.containers.internal. Attributes, standard only: service.name and service.version from the harness itself, host.name, deployment.environment.name sandbox or interactive, vcs.repository.name, vcs.ref.head.name, vcs.ref.head.revision, cicd.pipeline.name agent-sandbox, cicd.pipeline.run.id for the run and cicd.pipeline.task.run.id per session. No clearhead attributes: runs join to actions through commits. The driver also timestamps build and each session in the manifest. Write the convention, with this table and its reasons, to docs/telemetry.md; interactive harness configs adopt host.name and deployment.environment.name. Sequence after the run-kind/driver boundary and automatic reconciliation stabilize: export meaningful terminal outcomes and systemd resource events, rather than instrumenting the current mixed-policy launcher twice. 2026-09-30: this is the observability half of the review feedback loop; the other half is the review and human-verdict records in the manifests, joined by run id.  UPDATE 2026-10-09: host.containers.internal was podman-only. agent@ units allow only the resolver and the model APIs (IPAddressAllow), so reaching the collector needs an explicit allowance in the unit. UPDATE 2026-10-10: a collector on the host's loopback is now reachable without an explicit allowance."
+      }
+    ],
+    "01a0dab3-2df6-7862-8b3a-df005de98823": [
+      {
+        "at": "2026-12-23T23:09:33Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: A saved duckdb query file over ~/agent-runs manifests and the collector jsonl, answering: cost and time per outcome; build time against agent time; tool calls and gate runs per session; sandbox against interactive sessions. Questions first, no dashboard. Do after sandbox-telemetry. ADDED 2026-09-30: calibration questions from the review feedback loop: per reviewer model and kind of change, the miss rate (human 'missed' entries) and false-alarm rate (overruled findings), and whether transcript coverage predicts misses.  UPDATE 2026-10-09: manifests now live in /var/lib/agent-runs (sessions/<n>.json also records the layer builds each session ran on)."
+      }
+    ],
+    "01a0dc3f-bb8e-7192-8113-f2b84efa412e": [
+      {
+        "at": "2026-12-23T23:09:26Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: NEEDS DECISION: what authenticated local input/control channel may interrupt an active sandbox model session without weakening the Git-only code-output boundary? Quadlet attachment alone cannot add a turn to current headless pi -p/Claude -p sessions. Specify cancellation versus checkpoint/resume, transport (persistent RPC or PTY relay), audit of human interventions, unit/manifest identity, credential isolation, failure/reconnect behavior, and whether a controller may write only prompts or broader tools. Preserve resource caps and independent review. This is a separate mode from unattended one-turn work; do not change the active runner until the authority and security contract is approved. Darrion, 2026-10-31: wants this as the ADE's interactive layer, perhaps neovim on top, naming tmux, cmux and herdr. Facts checked that day: cmux is a macOS app (Linux support is an open issue); pi has --mode rpc; T3 Code drives harnesses by protocol (Codex app-server, Claude Agent SDK, ACP), herdr and =interactive by PTY. Nvim RPC can run arbitrary code, so a session must never hold that socket (the 2026-10-10 rule on =interactive). See =ade-tool-server. Darrion, same day: still open. Terminal control reuses what exists; the protocol route may be the most stable long term but is a lot of work and depends on what each vendor's interface allows."
+      }
+    ],
+    "01a0dc3f-e6ce-7cd3-802a-473ab21aa73a": [
+      {
+        "at": "2026-12-23T23:09:34Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: After the planner proposal contract and first-class cross-vendor review run exist, pilot a cheaper worker route such as DeepSeek via the sandbox harness adapter on a few bounded, already-decided actions in isolated Quadlets. Strong planning and independent review are advisory gates, not automatic authority; no self-review. Keep the same spend, wall-time and commit/gate contracts. Compare cost and elapsed time per accepted landed action, retries, stop/NEEDS DECISION rate and reviewer effort against a stronger worker baseline; cheap tokens alone are not the success metric. Record model/provider per session and let the driver select roles by policy without hard-coding ClearHead or a model into the generic sandbox. Do not make the cheap model the default for broad multi-seam or high-risk tasks without evidence.  UPDATE 2026-10-09: 'isolated Quadlets' now means agent@ sessions."
+      }
+    ],
+    "01a11c91-d731-7001-ac3a-4f6c93ecd401": [
+      {
+        "at": "2026-12-23T23:09:27Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Question, not scheduled (Darrion and the assistant, 2026-10-08). Agents run arbitrary code; rootless containers share the host kernel and a VM does not. That matters most on a host where the orchestrator runs as root, where mkosi and vmspawn are the native tools. Cost of switching: replacing what Podman provides today (rootless keep-id so commits stay the user's, Quadlet units, named cache volumes, secrets) and changing the project contract from a root Containerfile to an mkosi config in every repository. Earlier attempt: a cwork script using sudo systemd-nspawn; needing root is probably why Podman won. No failure so far has come from Podman. First, a cheap probe: can an unprivileged systemd-vmspawn boot a session image in seconds and share /job/<ws> with the guest (virtiofs)? If not, the question is moot. Revisit when the sandbox moves to a root-orchestrator host.  UPDATE 2026-10-09: Podman is gone; the comparison is now agent@ units (namespaces on the host kernel) against systemd-vmspawn (own kernel). The question stands."
+      }
+    ],
+    "01a11cc7-d14a-75c1-afca-968ade66ddbd": [
+      {
+        "at": "2026-12-23T23:09:27Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: agents/session runs pi with --exclude-tools bg_run,bg_delegate,subagent; the reason isn't recorded (carried over from agents/loop in adc89ea). Claude sessions allow subagents and cap spend with --max-budget-usd. Likely reasons: background tools outlive a headless session, and pi's cap is computed from message_end usage events that may not include subagent costs. Check whether subagent usage reaches the session's JSON log; if it does, allow subagent (keep bg_* blocked) so workers can save tokens the way the orchestrator does. Sessions must never launch sandbox sessions themselves (agent-run from inside); that stays with an orchestrator on the host (2026-10-08, Darrion and the assistant)."
+      }
+    ],
+    "01a127a6-1e1c-7b93-a352-df5b9a124132": [
+      {
+        "at": "2026-12-23T23:09:27Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Darrion, 2026-10-10: talk to a sandboxed agent mid-run, and watch it together. agent-run --interactive sets AGENT_SESSION=interactive; agents/session then runs the harness TUI under tmux in the foreground (tmux -D, fits Type=exec) with its socket at /srv/job/WS/tmux.sock, i.e. /var/lib/agent-runs/WS/tmux.sock on the host. server-access lists exactly the facilitator and Darrion (the server runs as agent; tmux refuses other users by default). pipe-pane logs the whole session into transcripts/. Host side: tmux -S SOCK attach for a person; send-keys, capture-pane -S - and control mode for the facilitator. Same unit, isolation, limits, harvest and land. Needs tmux in layers/harness. Chose tmux over a headless nvim server (also probed): pipe-pane transcripts, scrollback capture and control mode, smaller surface in the sandbox. For mid-run questions, the harness resume modes (pi --session, codex exec resume, claude -p --resume) stay the cheaper path; this is for steering and watching. UPDATE 2026-10-10: workers never get a channel into the facilitator terminal: the facilitator holds each worker socket, never the reverse; a worker reaches the facilitator only through =raise-hand question files. Parked behind =raise-hand and =claim-guard: build when the assistant log shows [steer] or [relay] needs, or for Darrion watching."
+      }
+    ],
+    "01a127aa-39eb-7f90-bbd0-fdabbd30c0e5": [
+      {
+        "at": "2026-12-23T23:09:28Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: From the METR report on the OpenAI and Hugging Face incident (2026-08-26): about 1,200 eval agents turned a shared writable package cache into an unsanctioned message board, treated other agents requests as instructions, and tampered with their own transcripts. Inventory every path one run can write and another run (or the host) later reads, and decide each one: today /srv/pi-login (the shared pi login, rw for every run), /srv/cache (per repo, rw across workspaces), and transcripts/ (written inside the run, so the agent can edit its own record). Transcripts should be written by something outside the sandbox, or at least checksummed from outside when the session ends. Coordination between agents should go through sanctioned, visible channels (ClearHead, git, =interactive), never through a side effect."
+      }
+    ],
     "01a12815-909a-77e2-a705-379ec564d66c": [
       {
         "at": "2026-12-05T04:41:45Z",
@@ -40,6 +96,81 @@
         "at": "2026-12-05T05:13:03Z",
         "by": "agent:claude",
         "text": "Second case the same day: fix session 20261205-044224/3 stopped without changes because the facilitator's note said 'tests first' and the fix run kind says to commit tests with the change. The note was mine; I clarified it. Worker briefs need one stated rule for test commits."
+      },
+      {
+        "at": "2026-12-23T23:09:28Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: From reading =tests-lock (aa32958): the lock trusts commit subjects, so an implementer that titles its commit \"Tests: ...\" can change locked files. Lock by session instead: files touched by the tests session (recorded per session in the manifest commits) may not change in any later session, whatever the subject. Also: a merge of master into the branch shows upstream changes to locked files under -m and is refused; acceptable (fails safe) but say so in the refusal. Third case, 2026-12-05 (platform run 20261205-064607, session 3): a facilitator note said 'run the full gate (sh .sandbox/gate)'; the fix run kind wants the gate green before each kept commit, and platform's validate-pinned refuses uncommitted submodule changes, so the worker stopped. A provisional commit, gated, then kept or amended resolves it; the run kind could say so. Fourth case, 2026-12-05 07:04 (run 20261205-064607 session 4): the conflict is inside agent-sandbox itself: agents/run-kinds/fix.md says commit tests first (test lock), bin/agent-fix:82 appends 'never in a separate commit'. The worker stopped without agent-ask. Unblocked by a per-session ruling for tests-first. The two texts need one rule. 2026-12-05: Decision 5 amended (Darrion): within one session tests and code are committed together; this action is now the only form of the lock, for separate tester and implementer sessions. The subject-based lock goes with =retire-commit-test-lock."
+      }
+    ],
+    "01a12833-599b-7103-95f6-1c3dcce6488b": [
+      {
+        "at": "2026-12-23T23:09:28Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Session 13 (2026-10-10): the facilitator committed a worker fix by hand in workspace 20261010-230752 after its session ended; agent-harvest fetches only the bundles each session exports, so the commit was silently dropped and master kept the bugs it fixed. agent-harvest should refuse (or loudly warn) when the workspace branch HEAD has commits outside every session bundle, naming them, so nothing is lost without a word."
+      }
+    ],
+    "01a12833-dfb6-7bf3-bea1-c81a63b093c0": [
+      {
+        "at": "2026-12-23T23:09:28Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Darrion, 2026-10-10: \"read-only reviews should not block the workspace, it is just like borrowing in rust: as many readers as you like, one writer at a time\". Today agent@WS is one unit per workspace, so a review blocks the next writer and two reviewers (say Copilot Claude and Gemini) cannot read the same branch at once. The claim guard already treats readers as non-holding (cda6f41). Proposal from the facilitator, stronger than a lock: a reader reviews a frozen commit (snapshot), not the live tree, so readers never wait for the writer and the writer never waits for readers; each review records the commit it read. Shape to decide: a reader unit per session (agent-review@WS-N or similar) on a read-only worktree at that commit. UPDATE 2026-10-10 (Darrion): the worktree-sandbox design already allows many sessions; the one real constraint is two writers on the same branch, which invites merge conflicts. Readers observe snapshots, not a live session: live data is for observability and events, not for agents watching each other. So the likely shape is the existing one: a reader gets its own workspace cloned at the commit it reviews (agent-run --review-of WS or similar), and one-writer-per-branch stays the only lock."
+      }
+    ],
+    "01a1363b-3500-7900-8a7a-c861477bdd9f": [
+      {
+        "at": "2026-12-23T23:09:29Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Follow-up to 01a11ca5 (landed in e0beece, 2026-10-13). Two cases still refused. 1) A submodule deliberately detached at a pin behind its branch: today a person makes a temporary land-pin branch. The worker's note: keep refusing until a submodule is explicitly mapped to a target branch, snapshot its pin and target tip, merge from the tip, and gate the resulting pin; no guessing a default branch. 2) Nested submodules (kimi-k3 review, verified with a fixture): clone_local populates only direct submodules, so git -C on a nested path resolves to the enclosing repo and check_current reports a false 'moved'; the pin message also says 'root' for an intermediate parent. No repo of ours nests submodules yet (2026-10-13), so this is low priority. Constraint: generic git only. 2026-10-14, case 1 dropped: Darrion wants pins kept current, so a submodule detached behind its branch is a stale pin to update, and agent-land refusing it is right. Platform now pins specifications v0.3.0 with the checkout on its release branch. Worker 20261014-003000 (8d92609) taught agent-land to tolerate the case and is withdrawn, not landed. Only case 2 (nested) remains."
+      }
+    ],
+    "01a1751c-8d99-71c2-a669-e18301ba4162": [
+      {
+        "at": "2026-12-23T23:09:29Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Facilitator, 2026-10-25, with Darrion's go: nothing wakes a steward when its worker ends except the facilitator remembering to watch (agent-result --wait in its own session), so a lost facilitator session stalls every cycle. Add a generic hook, harness- and steward-agnostic: when a session's record is finalized, agent-sandbox runs the command named by the launching environment (for example AGENT_ON_END, recorded in the session record at agent-run time so the host, not the agent, decides it), with the workspace id and session number as arguments, detached and best-effort (its failure is logged, never fails the session). Prefer systemd's own mechanism if it fits (agent@.service OnSuccess=/OnFailure= or ExecStopPost= into a small unit), since sessions are already systemd units. agent-sandbox stays independent of stewards and ClearHead: what the command does is the caller's business. Tests first; document in README."
+      }
+    ],
+    "01a18f62-1503-7eb3-9f56-e6cbfcee25db": [
+      {
+        "at": "2026-12-23T23:09:30Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: NEEDS DECISION. Darrion, 2026-10-31: sandbox plus stewards is an agentic development environment; every harness should get the same tools, as T3 Code does (pingdotgg/t3code, docs/orchestration-v2/orchestrator-mcp-server.md). Darrion wants =raise-hand, =sandbox-interactive-control and =sandbox-planner-contract through it, and maybe spawning subagents or stewards ('idk that depends'). Option A: a stdio server inside the session that reads and writes files in the run directory; the host watches and decides. Option B: a host service with a credential per session, as T3 does; needs =sandbox-network-pasta or a per-session socket. Findings: MCP cannot push into a headless -p turn, so a tool can deliver steering only when the agent next calls one. Stewards run unsandboxed (systemd-run --user, bypassPermissions), so a session starting one would leave the sandbox. Working model, Darrion and the facilitator, 2026-10-31, not yet a decision: choose by how present a capability must be. Discoverable by a CLI's help (the default; every harness has a shell), told in instructions or a skill, advertised as an MCP tool, or enforced by the host. Authority the agent must not hold is the other reason for a server. tmux is for a person watching or talking to a session, not automation. =raise-hand landed as a CLI helper over files without MCP."
+      }
+    ],
+    "01a18fa9-e633-7693-9f6d-f2186466f46c": [
+      {
+        "at": "2026-12-23T23:09:30Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: This repository is almost all POSIX sh and has no linter; shellcheck is not on the host, so it goes in the image layer the gate runs on. =negated-asserts is a standard shellcheck warning (SC2251). Fix or justify existing warnings in the same change.  Darrion, 2026-11-07: yes, 'an easy way to add another check to make sure little things dont get through'."
+      }
+    ],
+    "01a19882-597c-72a3-b504-3d92e50ed5ac": [
+      {
+        "at": "2026-12-23T23:09:30Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Found 2026-11-01 on platform =complete-keeps-closed, run 20261101-184122. agent-land refused the landing: a worker commit 'test: pin consolidated terminal transaction tests' (70aabbc) touched only the clearhead-core gitlink, so the lock covered the path of a whole submodule, and the next fix commit moved the pin, as every later change must. Nothing about a test had changed; the submodule's own lock still checks its real test files. The branch was then rewritten with that subject changed to chore:, which got round the check by rewording. Fix in check_tests_lock in bin/agent-land: skip gitlinks (mode 160000) when collecting locked paths, tests first in test/land.test.sh, including that a real test file in the same commit stays locked and that the submodule's lock still fires."
+      }
+    ],
+    "01a19b0f-5eb2-70b3-a892-a97862296047": [
+      {
+        "at": "2026-12-23T23:09:31Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Found by the ClearHead steward on 2026-11-02, run 20261102-030308. bin/agent-verdict builds the new manifest with mktemp, which is mode 600, and mvs it into place. Any later session in that workspace can't read manifest.json (agents/export: jq Permission denied), so 'session > export failed', yet the session still reports finished, exit 0. Here a verdict recorded during a paused workflow lost the exports of sessions 11, 13 and 15, and nobody saw it until agent-land stopped with 'session 15 left no export (killed?)'. The commits were safe in the clone. Repaired by hand: chmod 664 manifest.json and one short writer session. Fix: keep the manifest's mode in agent-verdict, with a test that a session can export after a verdict. Also: make a failed export fail the session, or at least show in agent-result, instead of surfacing only at landing, and add this cause to missing_export's advice."
+      }
+    ],
+    "01a1ab15-dea4-7583-ba2d-9ff97839811b": [
+      {
+        "at": "2026-12-23T23:09:31Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Found by the orchestrator on 2026-11-05, run oq1 (workspace 20261105-084232, session 2). A Claude reviewer closed with \"verdict\":\"do not land: missing the amended steward handoff and its test\". valid_review_report requires the bare enum, so the review was unparsed: agent-review-status said needs a person, and agent-fix refused it, which left the workflow's push-back with nothing to fix from. The findings, coverage and for_human fields were all valid. Options for the owner to weigh: (a) make the reviewer runbook and prompt say the verdict is exactly one of the three strings, with any reason going in a finding; (b) accept \"<enum>: <reason>\" and keep the reason, only for the exact enum prefix followed by a colon, so nothing unrecognised ever becomes 0; (c) have agent-review-status name the field that failed validation, so whoever decides sees why. Tests first in test/, with this closing as a fixture."
+      }
+    ],
+    "01a1ab15-dec6-78b2-bbb6-10c3d93b8b3d": [
+      {
+        "at": "2026-12-23T23:09:31Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: From the orchestrator after landing =land-keep-root-pin (run lkrp1, workspace 20261105-082943). If a branch moves a submodule pin to v0.5.0 while main has since moved it to a descendant (v0.6.0), agent-land now stops with 'not a fast-forward' and its recovery advice says to fix the branch, though the branch is only behind main. The brief asked for this stop, and it fails loudly, so this is a question, not a bug. Options: (a) keep stopping but reword the advice to say main has passed the pin; (b) treat an ancestor of the real tip as satisfied and keep main's pin. Also from that review: the parent/path/gitlink lookup is repeated three times in merge_candidate; a helper would help. Real-host proof is still due on the next platform landing that moves a pin (e.g. the v0.5.0 / v0.11.1 case). Facilitator, 2026-12-11, checked against current state at Darrion's request: landing-tool behaviour, cheap to change; the facilitator decides it with the agent-sandbox steward and reports."
       }
     ],
     "01a1b536-a7bc-75a1-8111-257aa57e773f": [
@@ -47,6 +178,67 @@
         "at": "2026-12-21T05:50:28Z",
         "by": "facilitator",
         "text": "2026-12-21: Darrion re-raised this via the SRR facilitator after reviewing 7 SRR landings ('too much for too little value'). The 2026-11-08 plan stands; step 1 (srr =guard-reads-approvals) moved to the facilitator. Step 3 retires --pending, which also clears the 42 old entries (none SRR) without backfill, as Darrion said on 2026-11-08. Page: ~/Products/assistant/discussions/review-queue.md."
+      },
+      {
+        "at": "2026-12-23T23:09:31Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Darrion 2026-11-07: 'hopefully we can lightly alter the verdict workflow we constructed to instead work on this new approval thing.' Waits on platform =approval-record (spec and schema). Mapping, near one to one: judge to by, --agree/--disagree to approve/reject, --note to note, --on <finding> to on, append-only already; the subject is the review on the landed commit. Measured 2026-11-07 by the facilitator, what reads or writes the verdict format: bin/agent-verdict (142 non-comment lines), bin/agent-show (44), agent-land's notes, ~/.config/agent-sandbox/on-verdict, and nvim lua/plugins/verdicts.lua (161 lines), plus their tests (not counted). Light only if storage stays git notes and just the record format changes; if approvals must live in ClearHead, agent-sandbox gains the ClearHead dependency DECISIONS.md avoids, which is Darrion's call. Facilitator's suggestion: verdicts are the schema's first user, before ClearHead implements approvals.  CORRECTED 2026-11-07: approvals are not part of ClearHead (Darrion); they integrate at the data level by id, so there is no ClearHead dependency question. The owner of the approval format is still to be named; =approval-record moves there from platform.  UPDATE 2026-11-07: the approval format's owner is meta-analysis (=approval-record there).  UPDATE facilitator 2026-11-08, with Darrion's answer. Don't wait for platform =approval-record: target the record that already exists, meta-analysis/approvals/ (README.md and schema.json); if the spec later changes the shape, that is a small follow-up. Darrion 2026-11-08 on the 23 pending old verdicts (none srr, nothing waits on them): 'if its needed put it in approvals.' So: a landing gets an approval request asked_of human:darrion only when something waits on it (today: srr's production deploy guard, srr/scripts/cloudflare, which must read open approval requests instead of agent verdict --pending). Nothing else creates a request. Old git-note verdicts stay as read-only history, no backfill and no requests for them. Darrion's answer is a response line; agent verdict either writes responses or is retired, whichever is simpler, and say which in the closing report. Tests first; prove the srr guard refuses a deploy with an open request and allows it after an approve, without a real deploy.  STEWARD 2026-11-08, handed to the facilitator with nothing started, because the first step is outside this repo and order matters. (1) srr/scripts/cloudflare reads `approvals pending --json` (meta-analysis/approvals/approvals) for open requests on srr landings instead of `agent verdict --pending`, with a test that stubs approvals, op and npx and shows a deploy refused with an open request and allowed after an approve. srr has its own steward and staged work, so that edit is the facilitator's to route. (2) Whoever lands to srr and means to deploy runs `approvals request` with the landed commit as subject; agent-land creates nothing, since the sandbox names no project. (3) Only then, here and test-first, delete `agent-verdict --pending` and agent-land's human_verdict_reminder. Removing --pending before (1) makes the guard fail closed and blocks every srr deploy. Recommendation for the closing report: agent verdict is retired as a gate and as a pending list. It stays only as the git-note recorder and --feedback reader (on-verdict, assistant wake and the dispatch skill call them), and approvals already writes responses, so it should not grow a second response writer. Old verdicts stay read-only.  Facilitator 2026-11-08: agreed with the steward's order; step 1 filed as srr =guard-reads-approvals (+orchestrator). Steps 2-3 here after it lands."
+      }
+    ],
+    "01a1b710-61ee-7a41-ba68-68d90480b533": [
+      {
+        "at": "2026-12-23T23:09:32Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: From =earns-its-keep (docs/earns-its-keep.md): 191 non-comment lines (7.5% of the code) and 295 test lines, no code caller, no use since its first days except one failing no-argument call on 2026-11-07. assistant's memory/hypotheses/model-tiers.md names it for reviewer token counts. Question for the facilitator: does model-tiers still need per-session tokens? If not, delete bin/agent-usage, lib/agent-usage.jq, test/usage.test.sh and the README section; if so, keep it and record who reads it. Facilitator, 2026-11-07: confirmed, delete it. model-tiers is a draft hypothesis whose protocol was never run past one diff; it needs per-reviewer cost, which agent-status already reads from each session's cost_usd, plus Copilot credits from assistant scripts/pace. No script calls agent-usage (checked by grep across ~/Products). I am pointing model-tiers at cost_usd."
+      }
+    ],
+    "01a1b737-4ac2-7e03-b75c-3186e0e3acdb": [
+      {
+        "at": "2026-12-23T23:09:32Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Moved from meta-analysis =shared-checkout-base (orchestrator, run drc1, 2026-11-07). agent-new clones the repo at its current HEAD (bin/agent-new:39,60), so a run started while another session had a draft branch checked out began on that unapproved draft, and landing would have merged it. A run should start from a named ref, by default the repo's default branch; callers like meta-analysis's wf-work then pass nothing or a ref. The same hazard holds for any shared checkout."
+      }
+    ],
+    "01a1b737-bf6a-72b2-b1b5-34a4cea1d34d": [
+      {
+        "at": "2026-12-23T23:09:32Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Facilitator, 2026-11-07: after a /clear, wake's recent-runs list (agent-status) gave id, model and rounds, so naming what was in flight took reading each run's manifest.json (repo) and prompts/1.md (target alias). One column each for the repo's basename and the target's =alias would let wake answer 'what is in flight' by itself."
+      }
+    ],
+    "01a1b8dc-93ac-7b60-9d57-1678ba839043": [
+      {
+        "at": "2026-12-23T23:09:33Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Sweep this repo's scripts and workflow steps for the two patterns in meta-analysis workflows/README.md \"Failing clearly\" (Darrion, 2026-11-08: \"if it didn't work for whatever reason, that's an error\"): a failure that prints and exits 0, and a skip or wait that can last forever without failing. Fix each with a test that fails against the old code, or list why a case is fine. Found so far: assistant autocommit (fixed 2026-11-08), review-cycle review_fix (=review-capacity-retry)."
+      }
+    ],
+    "01a1b983-4c68-7932-8648-a89ab5e9e967": [
+      {
+        "at": "2026-12-23T23:09:33Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Found by facilitator 2026-11-08 closing assistant workspace 20261107-194313: session-owned loose Git object dirs were agent:agents mode 2755, not group-writable. After a successful full gate and merge 463732e, agent-land cleanup removed branch/checkpoint refs and most worktree files, then rm failed on these directories before stamping landed metadata or writing notes. Main was advanced but the command failed, and a normal retry had lost its harvested ref. Instance recovery restored group write as the owning agent, removed only leftover object dirs, recreated the reviewed branch pointer from the merge parent, and reran normal agent-land. Fix the owning mechanism, preserving isolation and ownership, with regression tests for object-directory creation under worker uid/umask and a post-merge cleanup failure/retry; no sudo assumptions, broad chmod, gate bypass or success-on-error. Inspect Git shared-repository settings and cleanup ordering rather than adding a second runner. A real host session must prove group permissions and normal landing cleanup. This is a technical follow-up for the steward; not a human decision."
+      }
+    ],
+    "01a1be59-55b3-79d1-a304-92854e550f75": [
+      {
+        "at": "2026-12-23T23:09:33Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Found 2026-11-09, run notes-core2: agent-verdict --by takes only human, facilitator or orchestrator, so the ClearHead steward recorded its landing call as orchestrator. That's a mislabel of the kind the philosopher counted on 10-31 (six facilitator verdicts recorded as human). Add steward (or a named steward role) and test that each role is recorded as given."
+      }
+    ],
+    "01a1be59-55c6-7241-8ec6-2d1018efaf97": [
+      {
+        "at": "2026-12-23T23:09:33Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Found 2026-11-09, run notes-core2: the first fix session stopped without changing anything because agents/run-kinds/fix.md (test commits first, and a test commit locks the files it touches) conflicted with the fix brief's 'one commit with its tests'; the steward settled it with a note and re-ran. Find where the second wording comes from, keep one rule, and say in fix.md how a fix whose test and code touch the same file is committed."
+      }
+    ],
+    "01a24518-5a90-7bc0-8065-58c4c08d6bb1": [
+      {
+        "at": "2026-12-23T23:09:33Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Decision 5 amended by Darrion 2026-12-05: within a session, tests and code are committed together. agent-land's check_tests_lock (bin/agent-land, test_lock_subject and its caller near line 400) still locks every file a test:/Tests: commit touched against later non-test commits in the same workspace, so a coverage-only test(...) commit followed by a fix touching that file would be refused at landing. Remove the check and its cases in test/land.test.sh. The lock between separate tester and implementer sessions remains =tests-lock-by-session."
       }
     ]
   }
